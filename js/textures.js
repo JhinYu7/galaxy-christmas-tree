@@ -198,8 +198,8 @@
     return tex;
   };
 
-  // Framed luminous polaroid texture for uploaded user photos
-  GCT.createPolaroidTexture = function (THREE, img, accentHex = '#f2d590') {
+  // Framed luminous polaroid texture for uploaded & preset user photos
+  GCT.createPolaroidTexture = function (THREE, img, accentHex = '#f2d590', caption = '') {
     const w = 512;
     const h = 600;
     const c = createCanvas(w);
@@ -251,11 +251,12 @@
     roundRect(ctx, px, py, pw, ph, 10);
     ctx.stroke();
 
-    // Tiny golden star accent on bottom margin
+    // Tiny golden caption accent on bottom margin
+    const label = caption || GCT.POLAROID_CAPTION || 'Merry Christmas';
     ctx.fillStyle = '#c9a155';
-    ctx.font = 'italic 30px "Great Vibes", cursive';
+    ctx.font = label.length > 16 ? 'italic 25px "Great Vibes", cursive' : 'italic 30px "Great Vibes", cursive';
     ctx.textAlign = 'center';
-    ctx.fillText('Merry Christmas', w / 2, h - 36);
+    ctx.fillText(label, w / 2, h - 36);
 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;

@@ -16,6 +16,7 @@
     const payload = {
       t: state.themeId,
       g: state.greeting,
+      gs: state.greetingSub || '',
       b: {
         to: state.blessing.to,
         body: state.blessing.body,
@@ -34,6 +35,7 @@
       sourceCanvas,
       theme,
       greeting,
+      greetingSub,
       blessing,
       author,
       photos
@@ -77,21 +79,28 @@
     ctx.stroke();
     ctx.globalAlpha = 1;
 
-    // Top cursive greeting
+    // Top two-line greeting
     ctx.save();
     ctx.fillStyle = theme.posterAccent;
     ctx.shadowColor = theme.posterAccent;
-    ctx.shadowBlur = 26;
-    ctx.font = '82px "Great Vibes", cursive';
+    ctx.shadowBlur = 24;
+    const mainTitle = greeting || 'Merry Christmas';
+    ctx.font = mainTitle.length > 18 ? '68px "Great Vibes", cursive' : '82px "Great Vibes", cursive';
     ctx.textAlign = 'center';
-    ctx.fillText(greeting || 'Merry Christmas', w / 2, 165);
+    ctx.fillText(mainTitle, w / 2, greetingSub ? 146 : 165);
+    if (greetingSub) {
+      ctx.font = '34px "Long Cang", "KaiTi", cursive';
+      ctx.fillStyle = '#fff5e0';
+      ctx.shadowBlur = 14;
+      ctx.fillText(greetingSub, w / 2, 194);
+    }
     ctx.restore();
 
     // Live 3D tree snapshot inside rounded glowing frame
     const imgX = 96;
-    const imgY = 212;
+    const imgY = greetingSub ? 226 : 212;
     const imgW = w - 192;
-    const imgH = 740;
+    const imgH = greetingSub ? 726 : 740;
     ctx.save();
     roundRect(ctx, imgX, imgY, imgW, imgH, 28);
     ctx.clip();

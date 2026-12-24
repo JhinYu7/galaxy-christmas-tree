@@ -178,11 +178,11 @@
       this.lastTs = performance.now();
       this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      // Responsive default camera framing (adapts cleanly on narrow mobile portrait screens)
+      // Responsive default camera framing (leaves crisp breathing room for two-line header)
       const initW = this.canvas.clientWidth || window.innerWidth;
       const initH = this.canvas.clientHeight || window.innerHeight;
       this.defaultCamPos = this._computeDefaultCamPos(initW, initH);
-      this.defaultTarget = new THREE.Vector3(0, 0.15, 0);
+      this.defaultTarget = new THREE.Vector3(0, 0.42, 0);
 
       // Photo gallery state
       this.photoMeshes = [];
@@ -1050,7 +1050,7 @@
         if (/^https?:\/\//i.test(rec.dataUrl)) img.crossOrigin = 'anonymous';
         img.onerror = () => {};
         img.onload = () => {
-          const tex = GCT.createPolaroidTexture(THREE, img, this.theme.posterAccent);
+          const tex = GCT.createPolaroidTexture(THREE, img, this.theme.posterAccent, GCT.POLAROID_CAPTION);
           const geo = new THREE.PlaneGeometry(1.18, 1.38);
           const mat = new THREE.MeshBasicMaterial({
             map: tex,
@@ -1060,22 +1060,34 @@
           });
           const mesh = new THREE.Mesh(geo, mat);
 
-          // Tree position: tucked lightly along outer spiral
-          const t = 0.14 + (idx / Math.max(1, count)) * 0.72;
-          const a = idx * 2.39996; // golden angle spread
-          const r = 3.25 * Math.pow(1 - t, 1.07) + 0.55;
-          const treePos = new THREE.Vector3(Math.cos(a) * r, -3.5 + t * 7.4, Math.sin(a) * r);
+          // Tree position: nestled gracefully around the outer spiral boughs
+          const t = 0.08 + (idx / Math.max(1, count)) * 0.78;
+          const a = idx * 2.39996; // golden angle spread avoids vertical stacking
+          const r = 3.25 * Math.pow(1 - t, 1.07) + 0.48;
+          const treePos = new THREE.Vector3(Math.cos(a) * r, -3.55 + t * 7.35, Math.sin(a) * r);
 
-          // Nebula ring position: wide dramatic circular gallery
-          const ringA = (idx / Math.max(1, count)) * Math.PI * 2;
-          const ringR = count <= 6 ? 5.8 : 7.2;
-          const nebPos = new THREE.Vector3(
-            Math.cos(ringA) * ringR,
-            Math.sin(ringA * 2) * 1.15 + 0.4,
-            Math.sin(ringA) * ringR
-          );
+          // Nebula ring position: 2-tier staggered cosmic gallery when >10 photos so 20 photos never collide
+          let nebPos;
+          if (count > 10) {
+            const tier = idx % 2; // 0 = upper inner ring, 1 = lower outer ring
+            const slotCount = Math.ceil(count / 2);
+            const slot = Math.floor(idx / 2);
+            const ringA = (slot / Math.max(1, slotCount)) * Math.PI * 2 + tier * (Math.PI / Math.max(1, slotCount));
+            const ringR = tier === 0 ? 6.1 : 8.4;
+            const ringY = (tier === 0 ? 1.55 : -1.25) + Math.sin(ringA * 2) * 0.55;
+            nebPos = new THREE.Vector3(Math.cos(ringA) * ringR, ringY, Math.sin(ringA) * ringR);
+          } else {
+            const ringA = (idx / Math.max(1, count)) * Math.PI * 2;
+            const ringR = count <= 6 ? 5.8 : 7.2;
+            nebPos = new THREE.Vector3(
+              Math.cos(ringA) * ringR,
+              Math.sin(ringA * 2) * 1.15 + 0.4,
+              Math.sin(ringA) * ringR
+            );
+          }
 
           mesh.position.copy(this.isNebula ? nebPos : treePos);
+          mesh.scale.setScalar(0.001);
           mesh.userData = { idx, treePos, nebPos };
           this.photoGroup.add(mesh);
           this.photoMeshes.push(mesh);
@@ -1493,7 +1505,9 @@
             dest.y += Math.sin(this.time * 1.1 + i) * 0.08;
             pm.position.lerp(dest, Math.min(1, dt * 4.5));
             pm.quaternion.slerp(this.camera.quaternion, Math.min(1, dt * 4.5));
-            const targetS = 0.62 + m * 0.68;
+            const introFactor = Math.max(0.001, Math.min(1, (this.introProgress - 0.35) / 0.65));
+            const treePhotoScale = this.photoMeshes.length > 10 ? 0.34 : 0.52;
+            const targetS = (treePhotoScale + m * (1.3 - treePhotoScale)) * introFactor;
             const s = pm.scale.x + (targetS - pm.scale.x) * Math.min(1, dt * 4.5);
             pm.scale.setScalar(s);
           }

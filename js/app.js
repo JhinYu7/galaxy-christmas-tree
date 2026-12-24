@@ -8,14 +8,18 @@
     try {
       localStorage.removeItem(GCT.STORAGE_KEYS.theme);
       localStorage.removeItem(GCT.STORAGE_KEYS.greeting);
+      localStorage.removeItem(GCT.STORAGE_KEYS.greetingSub);
       localStorage.removeItem(GCT.STORAGE_KEYS.blessing);
+      localStorage.removeItem(GCT.STORAGE_KEYS.track);
     } catch (_) {}
+    if (GCT.audio) GCT.audio.trackIndex = 0;
     GCT.saveStorage(GCT.STORAGE_KEYS.customVersion, GCT.CUSTOM_VERSION);
   }
 
   const state = {
     themeId: GCT.loadStorage(GCT.STORAGE_KEYS.theme, GCT.DEFAULT_THEME),
     greeting: GCT.loadStorage(GCT.STORAGE_KEYS.greeting, GCT.DEFAULT_GREETING),
+    greetingSub: GCT.loadStorage(GCT.STORAGE_KEYS.greetingSub, GCT.DEFAULT_GREETING_SUB),
     blessing: Object.assign({}, GCT.DEFAULT_BLESSING, GCT.loadStorage(GCT.STORAGE_KEYS.blessing, {})),
     photos: [],
     shares: GCT.loadStorage(GCT.STORAGE_KEYS.shares, []),
@@ -29,6 +33,7 @@
   if (shared) {
     if (shared.t && GCT.THEMES[shared.t]) state.themeId = shared.t;
     if (shared.g) state.greeting = String(shared.g).slice(0, 60);
+    if (typeof shared.gs === 'string') state.greetingSub = shared.gs.slice(0, 60);
     if (shared.b) {
       state.blessing = {
         to: shared.b.to || GCT.DEFAULT_BLESSING.to,
@@ -323,39 +328,42 @@
 
   // Bind all UI controls
   function bindUI() {
-    // Editable top greeting
-    const greetingEl = $('greeting');
-    greetingEl.textContent = state.greeting;
-
-    greetingEl.addEventListener('click', () => {
-      if (greetingEl.getAttribute('contenteditable') === 'true') return;
-      greetingEl.setAttribute('contenteditable', 'true');
-      greetingEl.focus();
-      const sel = window.getSelection();
-      const range = document.createRange();
-      range.selectNodeContents(greetingEl);
-      sel.removeAllRanges();
-      sel.addRange(range);
-    });
-
-    const commitGreeting = () => {
-      greetingEl.setAttribute('contenteditable', 'false');
-      const val = (greetingEl.textContent || '').trim() || GCT.DEFAULT_GREETING;
-      greetingEl.textContent = val;
-      state.greeting = val;
-      GCT.saveStorage(GCT.STORAGE_KEYS.greeting, val);
+    // Editable two-line top greeting
+    const bindInlineHeading = (el, stateKey, storageKey, fallbackVal) => {
+      if (!el) return;
+      el.textContent = state[stateKey];
+      el.addEventListener('click', () => {
+        if (el.getAttribute('contenteditable') === 'true') return;
+        el.setAttribute('contenteditable', 'true');
+        el.focus();
+        const sel = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      });
+      const commit = () => {
+        el.setAttribute('contenteditable', 'false');
+        const raw = (el.textContent || '').trim();
+        const val = raw || fallbackVal;
+        el.textContent = val;
+        state[stateKey] = val;
+        GCT.saveStorage(storageKey, val);
+      };
+      el.addEventListener('blur', commit);
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          el.blur();
+        } else if (e.key === 'Escape') {
+          el.textContent = state[stateKey];
+          el.blur();
+        }
+      });
     };
 
-    greetingEl.addEventListener('blur', commitGreeting);
-    greetingEl.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        greetingEl.blur();
-      } else if (e.key === 'Escape') {
-        greetingEl.textContent = state.greeting;
-        greetingEl.blur();
-      }
-    });
+    bindInlineHeading($('greeting'), 'greeting', GCT.STORAGE_KEYS.greeting, GCT.DEFAULT_GREETING);
+    bindInlineHeading($('greeting-sub'), 'greetingSub', GCT.STORAGE_KEYS.greetingSub, GCT.DEFAULT_GREETING_SUB);
 
     // Top-right buttons
     $('btn-toolbar-show').addEventListener('click', () => setToolbarOpen(true));
@@ -482,6 +490,7 @@
         sourceCanvas: $('scene'),
         theme: GCT.THEMES[state.themeId],
         greeting: state.greeting,
+        greetingSub: state.greetingSub,
         blessing: state.blessing,
         author,
         photos: state.photos
@@ -491,6 +500,7 @@
       const url = GCT.buildShareUrl({
         themeId: state.themeId,
         greeting: state.greeting,
+        greetingSub: state.greetingSub,
         blessing: state.blessing,
         author
       });
@@ -520,6 +530,7 @@
       const url = GCT.buildShareUrl({
         themeId: state.themeId,
         greeting: state.greeting,
+        greetingSub: state.greetingSub,
         blessing: state.blessing,
         author
       });

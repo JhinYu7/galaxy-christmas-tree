@@ -6,6 +6,7 @@
   GCT.STORAGE_KEYS = {
     theme: 'gct_theme_v1',
     greeting: 'gct_greeting_v1',
+    greetingSub: 'gct_greeting_sub_v1',
     blessing: 'gct_blessing_v1',
     shares: 'gct_shares_v1',
     track: 'gct_track_v1',
@@ -16,6 +17,10 @@
   GCT.CUSTOM_VERSION = Number(custom.configVersion || 1);
   GCT.DEFAULT_THEME = custom.defaultTheme || 'classic';
   GCT.AUTO_SHOW_BLESSING = Boolean(custom.autoShowBlessing);
+  GCT.POLAROID_CAPTION =
+    typeof custom.polaroidCaption === 'string' && custom.polaroidCaption.trim()
+      ? custom.polaroidCaption.trim()
+      : 'Merry Christmas Rachel';
   GCT.PRESET_PHOTOS = Array.isArray(custom.presetPhotos)
     ? custom.presetPhotos.filter((p) => typeof p === 'string' && p.trim().length > 0)
     : [];
@@ -23,14 +28,20 @@
   GCT.DEFAULT_GREETING =
     typeof custom.greeting === 'string' && custom.greeting.trim()
       ? custom.greeting.trim()
-      : 'Merry Christmas';
+      : 'Merry Christmas Rachel';
+
+  GCT.DEFAULT_GREETING_SUB =
+    typeof custom.greetingSub === 'string'
+      ? custom.greetingSub.trim()
+      : '希望你快乐 不止圣诞';
 
   GCT.DEFAULT_BLESSING = {
-    to: custom.blessing?.to ?? 'TO: 亲爱的你',
+    to: custom.blessing?.to ?? 'TO: Rachel',
     body:
       custom.blessing?.body ??
       [
         '圣诞快乐！',
+        '希望你快乐，不止圣诞。',
         '但愿这个冬天，爱与好运同在，',
         '在无法预料的未来里，',
         '我们平安就好。',
@@ -40,11 +51,13 @@
     fireworkText: custom.blessing?.fireworkText ?? '圣诞快乐'
   };
 
-  GCT.TRACKS = [
-    { id: 'jingle', name: '🔔 Jingle Bells Pop' },
-    { id: 'silent', name: '✨ Silent Night Starlight' },
-    { id: 'wish', name: '🎄 We Wish You Swing' }
-  ];
+  GCT.TRACKS =
+    Array.isArray(custom.tracks) && custom.tracks.length > 0
+      ? custom.tracks
+      : [
+          { id: 'sendMyHeart', name: '💌 Send My Heart With a Kiss', src: '' },
+          { id: 'onlyGirl', name: '🌹 Only Girl', src: '' }
+        ];
 
   // Four meticulously tuned palettes matching the reference visuals
   GCT.THEMES = {

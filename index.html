@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Galaxy Christmas Tree · 星河粒子圣诞树</title>
-  <meta name="description" content="专属交互式 3D 星河粒子圣诞树：四套梦幻主题、开场螺旋聚合、星云散开、照片挂件、手势交互、冬日祝福打字机与粒子烟花秀。" />
+  <title>Merry Christmas Rachel · 星河粒子圣诞树</title>
+  <meta name="description" content="Merry Christmas Rachel · 希望你快乐 不止圣诞。专属 3D 星河粒子圣诞树、回忆照片挂件、音乐与粒子烟花秀。" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Galaxy Christmas Tree · 星河粒子圣诞树" />
-  <meta property="og:description" content="送你一棵会发光的 3D 星河粒子圣诞树，点击开启冬日祝福与粒子烟花秀。" />
+  <meta property="og:title" content="Merry Christmas Rachel · 希望你快乐 不止圣诞" />
+  <meta property="og:description" content="送给 Rachel 的专属 3D 星河粒子圣诞树，点击开启回忆相册、音乐与粒子烟花秀。" />
   <meta name="theme-color" content="#040207" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050308'/%3E%3Cpath d='M32 8l5.2 11.4L49 21l-8.8 8.4L42.5 41 32 35l-10.5 6 2.3-11.6L15 21l11.8-1.6z' fill='%23ffd875'/%3E%3C/svg%3E" />
 
   <!-- Cursive & handwritten fonts matching reference aesthetic -->
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes@5.0.18/index.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/long-cang@5.0.18/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/long-cang/index.css" />
 
-  <link rel="stylesheet" href="./styles.css?v=2" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
 
   <!-- Three.js r170 ES Module Import Map -->
   <script type="importmap">
@@ -33,15 +33,22 @@
   <div id="stage-wrap">
     <canvas id="scene" aria-label="3D 星河粒子圣诞树交互画布" tabindex="0"></canvas>
 
-    <!-- Top Center Editable Greeting -->
+    <!-- Top Center Editable Two-Line Greeting -->
     <header id="greeting-wrap">
       <h1
         id="greeting"
         contenteditable="false"
         spellcheck="false"
-        aria-label="圣诞祝福语，点击可修改"
-        title="点击编辑祝福语（Enter 确认）"
-      >Merry Christmas</h1>
+        aria-label="圣诞主标题，点击可修改"
+        title="点击编辑主标题（Enter 确认）"
+      >Merry Christmas Rachel</h1>
+      <p
+        id="greeting-sub"
+        contenteditable="false"
+        spellcheck="false"
+        aria-label="圣诞副标题，点击可修改"
+        title="点击编辑副标题（Enter 确认）"
+      >希望你快乐 不止圣诞</p>
     </header>
 
     <!-- Winter Blessing Typewriter Overlay -->
@@ -351,15 +358,15 @@
   </div>
 
   <!-- Personal customization config (edit customize.js anytime without touching core code) -->
-  <script src="./customize.js?v=2"></script>
+  <script src="./customize.js?v=4"></script>
   <!-- Classic modular scripts (work on GitHub Pages, http://localhost, and file://) -->
-  <script src="./js/config.js?v=2"></script>
-  <script src="./js/textures.js?v=2"></script>
-  <script src="./js/audio.js?v=2"></script>
-  <script src="./js/scene-engine.js?v=2"></script>
-  <script src="./js/gesture.js?v=2"></script>
-  <script src="./js/poster.js?v=2"></script>
-  <script src="./js/app.js?v=2"></script>
+  <script src="./js/config.js?v=4"></script>
+  <script src="./js/textures.js?v=4"></script>
+  <script src="./js/audio.js?v=4"></script>
+  <script src="./js/scene-engine.js?v=4"></script>
+  <script src="./js/gesture.js?v=4"></script>
+  <script src="./js/poster.js?v=4"></script>
+  <script src="./js/app.js?v=4"></script>
 
   <!-- Inline ES Module loader for Three.js r170 (compatible with file:// & http://) -->
   <script type="module">
