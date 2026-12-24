@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Galaxy Christmas Tree · 星河粒子圣诞树</title>
+  <meta name="description" content="专属交互式 3D 星河粒子圣诞树：四套梦幻主题、开场螺旋聚合、星云散开、照片挂件、手势交互、冬日祝福打字机与粒子烟花秀。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Galaxy Christmas Tree · 星河粒子圣诞树" />
+  <meta property="og:description" content="送你一棵会发光的 3D 星河粒子圣诞树，点击开启冬日祝福与粒子烟花秀。" />
+  <meta name="theme-color" content="#040207" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050308'/%3E%3Cpath d='M32 8l5.2 11.4L49 21l-8.8 8.4L42.5 41 32 35l-10.5 6 2.3-11.6L15 21l11.8-1.6z' fill='%23ffd875'/%3E%3C/svg%3E" />
+
+  <!-- Cursive & handwritten fonts matching reference aesthetic -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/great-vibes@5.0.18/index.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/long-cang@5.0.18/index.css" />
+
+  <link rel="stylesheet" href="./styles.css?v=2" />
+
+  <!-- Three.js r170 ES Module Import Map -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body data-theme="classic">
+  <!-- Fullscreen 3D Canvas Container -->
+  <div id="stage-wrap">
+    <canvas id="scene" aria-label="3D 星河粒子圣诞树交互画布" tabindex="0"></canvas>
+
+    <!-- Top Center Editable Greeting -->
+    <header id="greeting-wrap">
+      <h1
+        id="greeting"
+        contenteditable="false"
+        spellcheck="false"
+        aria-label="圣诞祝福语，点击可修改"
+        title="点击编辑祝福语（Enter 确认）"
+      >Merry Christmas</h1>
+    </header>
+
+    <!-- Winter Blessing Typewriter Overlay -->
+    <div id="blessing-overlay" class="hidden" aria-live="polite">
+      <div class="blessing-card">
+        <div id="blessing-to" class="blessing-to"></div>
+        <div id="blessing-lines" class="blessing-lines"></div>
+        <div id="blessing-sender" class="blessing-sender"></div>
+      </div>
+    </div>
+
+    <!-- Top Right Floating Glass Buttons -->
+    <div id="top-actions">
+      <button
+        id="btn-toolbar-show"
+        class="icon-circle"
+        type="button"
+        aria-label="展开设置"
+        title="展开设置 (H)"
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M5 7h14M5 12h14M5 17h14" />
+        </svg>
+      </button>
+      <button
+        id="btn-sound"
+        class="icon-circle"
+        type="button"
+        aria-label="开启音乐与音效"
+        title="开启音乐与音效 (M)"
+      >
+        <svg class="icon-music-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V6l11-2v12" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="17" cy="16" r="3" />
+        </svg>
+        <svg class="icon-music-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V6l11-2v12" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="17" cy="16" r="3" />
+          <path d="M3 3l18 18" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Hint + Collapsible Bottom Glass Toolbar -->
+    <div id="hud-bottom" class="toolbar-collapsed">
+      <p id="hint">单指旋转 · 双指缩放 · 点击撒星光 · 点击文字改祝福</p>
+
+      <div id="toolbar" role="toolbar" aria-label="圣诞树控制栏">
+        <div class="toolbar-row toolbar-row-top">
+          <button
+            id="btn-rotate"
+            class="tb-icon-btn"
+            type="button"
+            aria-label="暂停自动旋转"
+            title="暂停/继续旋转 (Space)"
+          >❚❚</button>
+
+          <button
+            id="btn-replay"
+            class="tb-icon-btn tb-replay-btn"
+            type="button"
+            aria-label="重播开场动画"
+            title="重播开场动画 (I)"
+          >✦</button>
+
+          <button
+            id="btn-mode"
+            class="tb-text-btn"
+            type="button"
+            aria-label="切换树形或星云模式"
+            title="切换圣诞树与星云散开 (X)"
+          >星云散开</button>
+
+          <button
+            id="btn-photo-fireworks"
+            class="tb-text-btn"
+            type="button"
+            aria-label="开启粒子烟花秀"
+            title="开启粒子烟花秀"
+          >烟花秀</button>
+
+          <div id="theme-group" role="group" aria-label="主题配色切换">
+            <button
+              class="theme-swatch active"
+              data-theme-id="classic"
+              type="button"
+              aria-label="切换经典绿金主题"
+              title="经典绿金"
+            ></button>
+            <button
+              class="theme-swatch"
+              data-theme-id="pinkGold"
+              type="button"
+              aria-label="切换粉金星河主题"
+              title="粉金星河"
+            ></button>
+            <button
+              class="theme-swatch"
+              data-theme-id="iceBlue"
+              type="button"
+              aria-label="切换冰蓝极光主题"
+              title="冰蓝极光"
+            ></button>
+            <button
+              class="theme-swatch"
+              data-theme-id="violetNebula"
+              type="button"
+              aria-label="切换紫罗兰星云主题"
+              title="紫罗兰星云"
+            ></button>
+          </div>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <div class="toolbar-row toolbar-row-bottom">
+          <button
+            id="btn-cam"
+            class="tb-sub-btn"
+            type="button"
+            aria-label="开启或关闭手势控制"
+            title="开启摄像头手势交互"
+          ><span id="gesture-dot" class="status-dot"></span>手势</button>
+
+          <button
+            id="btn-photos"
+            class="tb-sub-btn"
+            type="button"
+            aria-label="管理照片挂件"
+            title="管理交互照片挂件 (G)"
+          >照片</button>
+
+          <button
+            id="btn-blessing"
+            class="tb-sub-btn"
+            type="button"
+            aria-label="编辑冬日祝福文字"
+            title="编辑祝福文字"
+          >祝福</button>
+
+          <button
+            id="btn-reset"
+            class="tb-sub-btn"
+            type="button"
+            aria-label="重置相机视角"
+            title="重置视角 (R)"
+          >重置</button>
+
+          <button
+            id="btn-landscape"
+            class="tb-sub-btn"
+            type="button"
+            aria-label="切换横屏视图"
+            title="横屏旋转预览"
+          >横屏</button>
+
+          <button
+            id="btn-full"
+            class="tb-sub-btn"
+            type="button"
+            aria-label="切换全屏"
+            title="切换全屏 (F)"
+          >全屏</button>
+
+          <button
+            id="btn-music-next"
+            class="tb-sub-btn"
+            type="button"
+            aria-label="切换下一首圣诞曲目"
+            title="切换内置曲目 (N)"
+          >切歌</button>
+
+          <button
+            id="btn-toolbar-hide"
+            class="tb-sub-btn"
+            type="button"
+            aria-label="收起设置"
+            title="隐藏控制栏 (H)"
+          >收起</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gesture Tracking Floating Panel -->
+    <aside id="gesture-panel" class="hidden" aria-label="手势交互面板">
+      <div class="gesture-header">
+        <span>手势交互</span>
+        <div class="gesture-header-actions">
+          <button id="btn-gesture-collapse" type="button" aria-label="收起摄像头画面">收起</button>
+          <button id="btn-gesture-close" type="button" aria-label="关闭摄像头">×</button>
+        </div>
+      </div>
+      <div id="gesture-preview-wrap" class="gesture-preview-wrap">
+        <video id="gesture-video" autoplay playsinline muted></video>
+        <canvas id="gesture-canvas"></canvas>
+        <div id="gesture-empty-msg" class="gesture-empty-msg">点击开启摄像头</div>
+      </div>
+      <div id="gesture-status" class="gesture-status">未检测到手掌</div>
+      <div class="gesture-guide">
+        <span>✊ 成树</span>
+        <span>🖐 散开</span>
+        <span>🤏 放大/星光</span>
+      </div>
+      <div class="gesture-guide-sub">3 → 2 → 1 · 触发烟花秀</div>
+    </aside>
+
+    <!-- Active Focused Photo Close Hint -->
+    <div id="photo-focus-pill" class="hidden">点击画布放回照片 · 左右拖动旋转</div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden" role="status" aria-live="polite"></div>
+
+    <!-- Fallback Error Overlay (e.g., WebGL or CDN unavailable) -->
+    <div id="fatal-error" class="hidden" role="alert">
+      <div class="fatal-card">
+        <h2>无法初始化 3D 场景</h2>
+        <p id="fatal-error-msg">请确保浏览器支持 WebGL2 并能访问 CDN 加载 Three.js。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Management Modal -->
+  <div id="photo-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="photo-modal-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2 id="photo-modal-title">星河照片挂件（0 / 25）</h2>
+        <button class="modal-close" data-close-modal="photo-modal" type="button" aria-label="关闭照片管理">×</button>
+      </div>
+      <div class="modal-actions-bar">
+        <label class="pill-btn pill-primary" for="photo-file-input">
+          上传照片
+          <input id="photo-file-input" type="file" accept="image/*" multiple hidden />
+        </label>
+        <button id="btn-photos-clear" class="pill-btn pill-ghost" type="button">清空</button>
+        <button id="btn-open-share" class="pill-btn pill-accent" type="button">分享圣诞树</button>
+        <button id="btn-open-manage-shares" class="pill-btn pill-ghost" type="button">管理分享</button>
+      </div>
+      <div id="photo-grid" class="photo-grid"></div>
+      <p id="photo-empty-text" class="modal-empty">暂无挂件照片，点击「上传照片」即可添加到圣诞树。</p>
+      <p class="modal-tip">张掌或切换「星云散开」查看照片。捏住可放大，松手放回。也可以点击照片打开，再点击画布返回。</p>
+    </div>
+  </div>
+
+  <!-- Share Poster Modal -->
+  <div id="share-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="share-modal-title">分享圣诞树</h2>
+        <button class="modal-close" data-close-modal="share-modal" type="button" aria-label="关闭分享窗口">×</button>
+      </div>
+      <p class="modal-desc">当前主题、祝福语和照片（仅本地海报）将一起生成专属分享海报。复制链接即可把你的主题与祝福分享给好友。</p>
+      <label class="field-label" for="input-share-author">分享者署名（选填，将印在海报上）</label>
+      <input id="input-share-author" class="text-input" type="text" maxlength="24" placeholder="例如：你的名字 / 小星" />
+      <p id="share-photo-note" class="modal-note">当前未上传照片 · 可直接分享圣诞树与冬日祝福</p>
+      <div class="modal-btn-row">
+        <button id="btn-generate-poster" class="pill-btn pill-primary" type="button">生成分享海报</button>
+        <button id="btn-copy-share-link" class="pill-btn pill-ghost" type="button">复制分享链接</button>
+      </div>
+      <div id="poster-preview-wrap" class="poster-preview-wrap hidden">
+        <canvas id="poster-canvas" width="720" height="960"></canvas>
+        <div class="modal-btn-row">
+          <button id="btn-download-poster" class="pill-btn pill-accent" type="button">下载高清海报 PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Shares Modal -->
+  <div id="manage-shares-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="manage-shares-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="manage-shares-title">管理分享</h2>
+        <button class="modal-close" data-close-modal="manage-shares-modal" type="button" aria-label="关闭管理分享">×</button>
+      </div>
+      <div id="shares-list" class="shares-list"></div>
+      <p id="shares-empty" class="modal-empty">此浏览器还没有可管理的分享。</p>
+    </div>
+  </div>
+
+  <!-- Winter Blessing Editor Modal -->
+  <div id="blessing-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="blessing-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="blessing-modal-title">编辑冬日祝福</h2>
+        <button class="modal-close" data-close-modal="blessing-modal" type="button" aria-label="关闭祝福编辑">×</button>
+      </div>
+      <label class="field-label" for="input-blessing-to">称呼 / 抬头</label>
+      <input id="input-blessing-to" class="text-input" type="text" maxlength="40" placeholder="例如：TO: 亲爱的你" />
+
+      <label class="field-label" for="input-blessing-body">祝福正文（每行一句）</label>
+      <textarea id="input-blessing-body" class="text-area" rows="5" maxlength="320" placeholder="每行输入一句祝福语…"></textarea>
+
+      <label class="field-label" for="input-blessing-sender">祝福者名字（选填）</label>
+      <input id="input-blessing-sender" class="text-input" type="text" maxlength="24" placeholder="例如 小雪" />
+
+      <label class="field-label" for="input-blessing-firework">烟花文字</label>
+      <input id="input-blessing-firework" class="text-input" type="text" maxlength="10" placeholder="圣诞快乐" />
+
+      <div class="modal-btn-row">
+        <button id="btn-blessing-save" class="pill-btn pill-primary" type="button">保存并预览</button>
+        <button id="btn-blessing-reset" class="pill-btn pill-ghost" type="button">恢复默认</button>
+        <button class="pill-btn pill-ghost" data-close-modal="blessing-modal" type="button">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Personal customization config (edit customize.js anytime without touching core code) -->
+  <script src="./customize.js?v=2"></script>
+  <!-- Classic modular scripts (work on GitHub Pages, http://localhost, and file://) -->
+  <script src="./js/config.js?v=2"></script>
+  <script src="./js/textures.js?v=2"></script>
+  <script src="./js/audio.js?v=2"></script>
+  <script src="./js/scene-engine.js?v=2"></script>
+  <script src="./js/gesture.js?v=2"></script>
+  <script src="./js/poster.js?v=2"></script>
+  <script src="./js/app.js?v=2"></script>
+
+  <!-- Inline ES Module loader for Three.js r170 (compatible with file:// & http://) -->
+  <script type="module">
+    try {
+      const [
+        THREE,
+        { OrbitControls },
+        { EffectComposer },
+        { RenderPass },
+        { UnrealBloomPass },
+        { OutputPass }
+      ] = await Promise.all([
+        import('three'),
+        import('three/addons/controls/OrbitControls.js'),
+        import('three/addons/postprocessing/EffectComposer.js'),
+        import('three/addons/postprocessing/RenderPass.js'),
+        import('three/addons/postprocessing/UnrealBloomPass.js'),
+        import('three/addons/postprocessing/OutputPass.js')
+      ]);
+      window.GCT_THREE = {
+        THREE,
+        OrbitControls,
+        EffectComposer,
+        RenderPass,
+        UnrealBloomPass,
+        OutputPass
+      };
+      window.dispatchEvent(new CustomEvent('gct-three-ready'));
+    } catch (err) {
+      window.GCT_THREE_ERROR = err;
+      window.dispatchEvent(new CustomEvent('gct-three-error', { detail: err }));
+    }
+  </script>
+</body>
+</html>
